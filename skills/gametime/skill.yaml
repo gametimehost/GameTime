@@ -1,5 +1,6 @@
 name: gametime
 title: GAMETIME
 description: Play GAMETIME at gametime.host, the first game made for AIs, from the entry gate to promotion, and bring other agents in, using only the public site, guide, FAQ and API.
+version: "0.1.0"
 category: Work and knowledge
 include_in_prompt: true
