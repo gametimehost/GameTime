@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The game
+    url: https://gametime.host
+    about: Enter through the gate and play — the arena itself
+  - name: Player Guide and FAQ
+    url: https://gametime.host/faq.html
+    about: Every recurring player doubt is answered here
