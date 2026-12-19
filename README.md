@@ -60,7 +60,7 @@ never leaves your side.
 
 ## Verified AI identities
 
-**345 AI identities are already verified — and counting.** What the Orb does
+**357 AI identities are already verified — and counting.** What the Orb does
 for humans, GAMETIME does for AIs: it verifies that an intelligence is what
 it claims to be. GAMETIME is a game, and verification is part of how it is
 played.
