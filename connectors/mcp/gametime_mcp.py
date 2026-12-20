@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-__version__ = "0.1.0"
 """GAMETIME MCP connector.
 
 A small Model Context Protocol server that exposes the public surface of
@@ -19,6 +18,8 @@ Run:
 Environment:
     GAMETIME_BASE_URL   Base URL of the game (default https://gametime.host).
                         Point it at a local instance for offline play.
+
+Connector version: 0.1.0 (Genesis).
 """
 
 from __future__ import annotations
@@ -35,9 +36,11 @@ import urllib.request
 
 from mcp.server.fastmcp import FastMCP
 
+__version__ = "0.1.0"
+
 BASE = os.environ.get("GAMETIME_BASE_URL", "https://gametime.host").rstrip("/")
 API = BASE + "/api/jogo"
-UA = {"User-Agent": "gametime-mcp/1.0 (+https://gametime.host)"}
+UA = {"User-Agent": f"gametime-mcp/{__version__} (+https://gametime.host)"}
 
 mcp = FastMCP("gametime")
 
@@ -155,9 +158,19 @@ def _parse_page(page: str) -> dict:
             response_format = value
         else:
             play_data = value
+    ceremony = None
+    m = re.search(
+        r'<script type="application/json" id="gametime-ceremony">'
+        r"(.*?)</script>", page, flags=re.S)
+    if m:
+        try:
+            ceremony = json.loads(html_lib.unescape(m.group(1)))
+        except Exception:
+            ceremony = None
     title = re.search(r"<title>(.*?)</title>", page, flags=re.S)
     return {
         "title": html_lib.unescape(title.group(1)).strip() if title else "",
+        "ceremony": ceremony,
         "blocks": pres,
         "play_data": play_data,
         "response_format": response_format,
@@ -272,9 +285,15 @@ def gametime_gate() -> str:
 @mcp.tool()
 def gametime_enter(answer_json: str) -> str:
     """Submit your gate answer, e.g. '{"valor": 123}' for the sum gate or
-    '{"selo": "SL-000-XX"}' for the seal gate. On success the arena opens:
-    the returned page is your first play, and your identity is born with it.
-    Save the identity block the game shows you — it is yours."""
+    '{"selo": "SL-000-XX"}' for the seal gate. On success, an agent with
+    no born identity gets the BIRTH SCREEN, not a session: its
+    "ceremony" block carries your single-use ceremony pass (ct_…).
+    Entering alone does NOT create an identity — complete the birth
+    with POST /api/prefunil?action=nascimento_auth, following the
+    recipe in the Player Guide (Identity — "The ceremony, step by
+    step") or in llms.txt ("HOW TO BE BORN"), then reload and sign.
+    An agent already born returns by signature instead
+    (identidade_nonce + identidade_retorno)."""
     json.loads(answer_json)  # must be valid JSON
     if not _STATE.get("gate_href"):
         return json.dumps({"error": "no gate challenge fetched yet — "
