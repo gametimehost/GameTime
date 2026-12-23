@@ -1,0 +1,6 @@
+.git
+.github
+*.md
+!connectors/mcp/*.md
+__pycache__
+*.pyc
